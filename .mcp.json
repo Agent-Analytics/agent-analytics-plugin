@@ -1,7 +1,8 @@
 {
   "mcpServers": {
     "agent-analytics": {
-      "url": "https://mcp.agentanalytics.sh/mcp"
+      "url": "https://mcp.agentanalytics.sh/mcp",
+      "type": "http"
     }
   }
 }

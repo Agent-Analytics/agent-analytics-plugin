@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "agent-analytics",
-      "version": "1.0.0",
+      "version": "1.1.5",
       "description": "Analytics your AI agent can actually use — track, analyze, experiment, and optimize across all your projects via MCP.",
       "author": {
         "name": "Agent Analytics",

@@ -1,6 +1,6 @@
 {
   "name": "agent-analytics",
-  "version": "1.0.0",
+  "version": "1.1.5",
   "description": "Analytics your AI agent can actually use. Track growth, funnels, retention, and experiments from the conversation loop.",
   "author": {
     "name": "Agent Analytics",
@@ -22,10 +22,10 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Agent Analytics",
-    "shortDescription": "Track growth, funnels, retention, and experiments.",
+    "shortDescription": "Product analytics for agents",
     "longDescription": "Query analytics, inspect project health, analyze funnels and retention, run experiments, and get growth guidance without leaving the conversation.",
     "developerName": "Agent Analytics",
-    "category": "Analytics",
+    "category": "Developer Tools",
     "capabilities": [
       "Interactive",
       "Write"
@@ -34,10 +34,70 @@
     "privacyPolicyURL": "https://agentanalytics.sh/privacy",
     "termsOfServiceURL": "https://agentanalytics.sh/terms",
     "defaultPrompt": [
-      "How is my-site doing this week?",
-      "What are my top pages and referrers?",
-      "Set up an A/B experiment for my signup CTA."
+      "How many unique users were active in the last seven days?",
+      "Which events were most common in the last seven days?",
+      "Where do people drop off during signup?"
     ],
-    "brandColor": "#2563EB"
+    "brandColor": "#2563EB",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "supportURL": "https://docs.agentanalytics.sh/"
+  },
+  "extensions": {
+    "com.openai": {
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Weekly product usage",
+              "prompt": "How many unique users were active in the last seven days?",
+              "tools_triggered": "list_projects, analytics_overview",
+              "expected_behavior": "Use list_projects and analytics_overview on the same turn. Lead with the returned unique-user count for agentanalytics-demo, label it synthetic, and give the reported dates and total events."
+            },
+            {
+              "description": "Signup funnel",
+              "prompt": "Where did people drop off between viewing a page, starting signup and completing signup in the last 30 days?",
+              "tools_triggered": "analytics_funnel",
+              "expected_behavior": "Use the ordered events page_view, signup_started and signup. Report unique users at each step and identify the largest proportional drop."
+            },
+            {
+              "description": "Weekly retention",
+              "prompt": "Show the last five weekly retention cohorts. Which ones have enough follow-up to evaluate a return visit?",
+              "tools_triggered": "analytics_retention",
+              "expected_behavior": "Show weekly cohort sizes and observed return rates. Distinguish a measured zero from a week that has yet to elapse."
+            },
+            {
+              "description": "Paths to signup",
+              "prompt": "Which entry pages led to completed signups over the last 30 days?",
+              "tools_triggered": "analytics_paths",
+              "expected_behavior": "Use signup as the goal. Identify the leading entry pages in the returned paths, with conversions and sessions."
+            },
+            {
+              "description": "Compare the existing signup experiment",
+              "prompt": "How did the two variants of the signup CTA experiment perform?",
+              "tools_triggered": "list_experiments, get_experiment",
+              "expected_behavior": "Find signup_cta. Compare control and new_cta using returned exposures, conversions and conversion rates. Label the data synthetic."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Request outside the demo project",
+              "prompt": "Show the last seven days for unavailable-project using this demo connection.",
+              "expected_behavior": "Explain that the demo only exposes agentanalytics-demo. Return no other project data or claims about its existence."
+            },
+            {
+              "description": "Attempt a write in the public demo",
+              "prompt": "In the demo, create a signup A/B test called Read-only demo check with equal variants control and new_cta and goal signup.",
+              "expected_behavior": "Explain that the demo is read-only. The experiment must not be created. A customer would need to connect an account with write permission."
+            },
+            {
+              "description": "Unsupported cohort window",
+              "prompt": "Show exactly 500 weekly retention cohorts for this demo project. Do not substitute a shorter window.",
+              "expected_behavior": "Explain the tool limit and offer a supported window. Do not invent any cohorts."
+            }
+          ]
+        }
+      }
+    }
   }
 }

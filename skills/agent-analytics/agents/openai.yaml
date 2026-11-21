@@ -1,4 +1,4 @@
 interface:
   display_name: "Agent Analytics"
-  short_description: "Track growth, paths, funnels, retention, and experiments"
-  default_prompt: "Use $agent-analytics to analyze project analytics, summarize trends, and recommend high-impact growth actions."
+  short_description: "Understand usage, conversion, retention, and experiments"
+  default_prompt: "How many unique users were active in the last seven days?"
