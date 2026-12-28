@@ -1,7 +1,7 @@
 ---
 name: agent-analytics
 description: "Product analytics with your AI agent: set up consent-based tracking, read funnels, paths, retention, experiments, and context, then recommend the smallest growth action using the official Agent Analytics CLI."
-version: 4.0.37
+version: 4.1.0
 author: dannyshmueli
 license: MIT
 repository: https://github.com/Agent-Analytics/skills
@@ -45,6 +45,33 @@ The CLI is the execution substrate. Start from the user's codebase, project goal
 - Do not ask for raw API keys or secrets. Normal setup, paid upgrade, and resumed agent work stay on browser-approved CLI sessions.
 - If the CLI returns `PRO_REQUIRED` or a free-tier read cap, explain the blocked answer, run `upgrade-link --detached`, send the dashboard handoff, run `whoami` after upgrade, then rerun the blocked command. Use `upgrade-link --wait` only when polling is intentionally desired. The dashboard page first confirms the same account as the CLI. Keep the full retry command and private analysis context in the agent session; browser links use a fixed reason and omit custom commands.
 - Validate project names before `create`: `^[a-zA-Z0-9._-]{1,64}$`.
+
+## Reports and composition
+
+Each analytics UI tool returns one self-contained visual building block. There is no `compose_report` tool. For a personal report, call the needed tools and compose their blocks in order. Use `chart`, `panels`, `title`, `subtitle`, and `compact` to fit each block into that report. `errors` is text-only and does not accept `title`, `subtitle`, `compact`, or `panels`. Widget layout, type, tokens, and density are in `references/DESIGN.md`.
+
+Weekly Growth Brief:
+```text
+analytics_overview with project my-site, days 7, title Weekly traffic, compact true, panels ["trend"]
+analytics_insights with project my-site, period 7d, title Week versus prior week, compact true
+analytics_funnel with project my-site, steps [{"event":"page_view"},{"event":"signup_completed"}], title Signup funnel, compact true
+```
+
+Post-Ship Readout:
+```text
+compare with project my-site, goal_event signup_completed, ship_date 2026-12-01, title Post-ship compare
+explain_change with project my-site, event signup_completed, days 7, title Why signups moved
+errors with project my-site, since 7d, new_since 2026-12-01
+web_vitals with project my-site, days 7, title Page speed after ship, compact true
+```
+
+Signup-Leak Audit:
+```text
+growth_audit with project my-site, title Signup leak audit, panels ["funnel"]
+analytics_funnel with project my-site, steps [{"event":"page_view"},{"event":"signup_started"},{"event":"signup_completed"}], title Ordered signup funnel
+analytics_breakdown with project my-site, property path, event signup_started, title Signup starts by path
+analytics_paths with project my-site, goal_event signup_completed, title Paths to signup
+```
 
 ## Auth and setup
 
@@ -174,6 +201,7 @@ Load references only when they are needed:
 - `references/setup-auth.md`: login modes, managed-runtime storage, paid-tier handoff, and safe command examples.
 - `references/product-analytics-operating-model.md`: projects/surfaces/portfolios, consent-based instrumentation, context upkeep, and verification.
 - `references/growth-recipes.md`: AARRR, Bullseye, AIDA, STP, JTBD, 4Ps, funnel/retention/experiment recipes, and copyable prompts.
+- `references/DESIGN.md`: widget type, tokens, density, chart polish, brand mark, and building-block inputs.
 
 ## Pitfalls
 
